@@ -2,6 +2,10 @@ import { Routes, Route } from 'react-router-dom'
 import SiteHeader from './components/common/SiteHeader'
 import SiteFooter from './components/common/SiteFooter'
 import HomePage from './pages/customer/HomePage'
+import ShopPage from './pages/customer/ShopPage'
+import ProductDetailsPage from './pages/customer/ProductDetailsPage'
+import CartPage from './pages/customer/CartPage'
+import WishlistPage from './pages/customer/WishlistPage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -14,6 +18,10 @@ function App() {
       <SiteHeader />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/shop" element={<ShopPage />} />
+        <Route path="/product/:id" element={<ProductDetailsPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
       <SiteFooter />
