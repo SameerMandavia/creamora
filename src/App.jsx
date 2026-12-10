@@ -8,6 +8,11 @@ import CartPage from './pages/customer/CartPage'
 import WishlistPage from './pages/customer/WishlistPage'
 import CheckoutPage from './pages/customer/CheckoutPage'
 import OrderConfirmationPage from './pages/customer/OrderConfirmationPage'
+import AuthPage from './pages/customer/AuthPage'
+import AccountPage from './pages/customer/AccountPage'
+import OrdersPage from './pages/customer/OrdersPage'
+import OrderDetailsPage from './pages/customer/OrderDetailsPage'
+import ProfilePage from './pages/customer/ProfilePage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -26,6 +31,12 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/register" element={<AuthPage mode="register" />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/account/orders" element={<OrdersPage />} />
+        <Route path="/account/orders/:orderId" element={<OrderDetailsPage />} />
+        <Route path="/account/profile" element={<ProfilePage />} />
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
       <SiteFooter />

@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import logo from '../../assets/Creamora Artisan Ice Cream Logo.png'
 import { useCommerce } from '../../context/useCommerce'
+import { useAuth } from '../../context/useAuth'
 
 function SiteHeader() {
   const { cartCount } = useCommerce()
+  const { user } = useAuth()
   return (
     <>
       <div className="announcement-bar"><span>✦</span> A little luxury, delivered to your door. <span>✦</span></div>
@@ -15,7 +17,7 @@ function SiteHeader() {
         <div className="header-actions" aria-label="Quick actions">
           <button type="button" aria-label="Search" className="icon-button"><i className="bi bi-search" /></button>
           <Link to="/wishlist" aria-label="Wishlist" className="icon-button"><i className="bi bi-heart" /></Link>
-          <button type="button" aria-label="Account" className="icon-button"><i className="bi bi-person" /></button>
+          <Link to={user ? '/account' : '/login'} aria-label="Account" className="icon-button"><i className="bi bi-person" /></Link>
           <Link to="/cart" className="cart-button" aria-label={`Cart, ${cartCount} items`}><i className="bi bi-bag" /><span>{cartCount}</span></Link>
         </div>
       </header>
