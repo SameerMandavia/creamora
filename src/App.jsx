@@ -6,6 +6,8 @@ import ShopPage from './pages/customer/ShopPage'
 import ProductDetailsPage from './pages/customer/ProductDetailsPage'
 import CartPage from './pages/customer/CartPage'
 import WishlistPage from './pages/customer/WishlistPage'
+import CheckoutPage from './pages/customer/CheckoutPage'
+import OrderConfirmationPage from './pages/customer/OrderConfirmationPage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -22,6 +24,8 @@ function App() {
         <Route path="/product/:id" element={<ProductDetailsPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
       <SiteFooter />
