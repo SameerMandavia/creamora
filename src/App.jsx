@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import SiteHeader from './components/common/SiteHeader'
 import SiteFooter from './components/common/SiteFooter'
 import HomePage from './pages/customer/HomePage'
@@ -13,6 +13,9 @@ import AccountPage from './pages/customer/AccountPage'
 import OrdersPage from './pages/customer/OrdersPage'
 import OrderDetailsPage from './pages/customer/OrderDetailsPage'
 import ProfilePage from './pages/customer/ProfilePage'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminOverviewPage from './pages/admin/AdminOverviewPage'
+import AdminPlaceholderPage from './pages/admin/AdminPlaceholderPage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -20,9 +23,11 @@ function PlaceholderPage() {
 }
 
 function App() {
+  const location = useLocation()
+  const isAdmin = location.pathname.startsWith('/admin')
   return (
     <div className="creamora-shell">
-      <SiteHeader />
+      {!isAdmin && <SiteHeader />}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />
@@ -37,9 +42,13 @@ function App() {
         <Route path="/account/orders" element={<OrdersPage />} />
         <Route path="/account/orders/:orderId" element={<OrderDetailsPage />} />
         <Route path="/account/profile" element={<ProfilePage />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="*" element={<AdminPlaceholderPage />} />
+        </Route>
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
-      <SiteFooter />
+      {!isAdmin && <SiteFooter />}
     </div>
   )
 }
