@@ -40,7 +40,7 @@ export function CommerceProvider({ children }) {
     // eslint-disable-next-line react-hooks/purity
     const order = { id: `CR-${Date.now().toString().slice(-7)}`, date: new Date().toISOString(), customer, paymentMethod, items: cart, subtotal, discount, delivery, total: subtotal - discount + Number(delivery), status: 'Pending', stockRestored: false }
     const next = [order, ...orders]
-    setOrders(next); writeStorage('creamora_orders', next); updateCart([])
+    setOrders(next); writeStorage('creamora_orders', next); writeStorage('creamora_last_order', order); updateCart([])
     return order
   }
   const updateOrderStatus = (id, status) => {

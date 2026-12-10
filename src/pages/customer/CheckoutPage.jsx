@@ -12,10 +12,11 @@ function CheckoutPage() {
   const [discount, setDiscount] = useState(0)
   const [couponMessage, setCouponMessage] = useState('')
   const [errors, setErrors] = useState({})
+  const [isPlacing, setIsPlacing] = useState(false)
   const couponCodes = Object.fromEntries(readStorage('creamora_coupons', [{ code: 'WELCOME10', discount: 10 }, { code: 'CREAMORA15', discount: 15 }, { code: 'SWEET20', discount: 20 }]).filter((coupon) => coupon.active !== false).map((coupon) => [coupon.code, coupon.discount]))
   const settings = readStorage('creamora_settings', { delivery: 0, minimum: 0 })
   const subtotal = useMemo(() => cartTotal, [cartTotal])
-  if (!cart.length) return <Navigate to="/cart" replace />
+  if (!cart.length && !isPlacing) return <Navigate to="/cart" replace />
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value })
   const applyCoupon = () => {
     const percent = couponCodes[coupon.trim().toUpperCase()]
@@ -30,6 +31,7 @@ function CheckoutPage() {
     if (subtotal < Number(settings.minimum || 0)) nextErrors.form = `Minimum order value is ₹${settings.minimum}.`
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
+    setIsPlacing(true)
     const order = placeOrder(form, form.payment, discount, settings.delivery)
     navigate(`/order-confirmation/${order.id}`)
   }
