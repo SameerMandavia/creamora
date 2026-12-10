@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
+import { readStorage, writeStorage } from '../../services/storageService'
 
 function AuthPage({ mode = 'login' }) {
   const isRegister = mode === 'register'
@@ -10,6 +11,16 @@ function AuthPage({ mode = 'login' }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const submit = (event) => {
     event.preventDefault()
+    if (!isRegister) {
+      const adminUsers = readStorage('creamora_admin_users', [{ name: 'Creamora Admin', email: 'admin@creamora.co', password: 'Creamora@123' }])
+      const admin = Array.isArray(adminUsers) && adminUsers.find((item) => item.email?.toLowerCase() === form.email.trim().toLowerCase() && item.password === form.password)
+      if (admin) {
+        window.localStorage.removeItem('creamora_auth')
+        writeStorage('creamora_admin_auth', { email: admin.email, name: admin.name })
+        navigate('/admin', { replace: true })
+        return
+      }
+    }
     isRegister ? register(form) : login(form.email)
     const requestedDestination = typeof location.state?.from === 'string' ? location.state.from : location.state?.from?.pathname
     const destination = requestedDestination && !requestedDestination.startsWith('/admin') ? requestedDestination : '/account'
