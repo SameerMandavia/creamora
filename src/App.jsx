@@ -19,6 +19,9 @@ import AdminPlaceholderPage from './pages/admin/AdminPlaceholderPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
 import AdminInventoryPage from './pages/admin/AdminInventoryPage'
+import AdminCouponsPage from './pages/admin/AdminCouponsPage'
+import AdminReportsPage from './pages/admin/AdminReportsPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -50,6 +53,9 @@ function App() {
           <Route path="products" element={<AdminProductsPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="coupons" element={<AdminCouponsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="*" element={<AdminPlaceholderPage />} />
         </Route>
         <Route path="*" element={<PlaceholderPage />} />
