@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import SiteHeader from './components/common/SiteHeader'
 import SiteFooter from './components/common/SiteFooter'
 import HomePage from './pages/customer/HomePage'
@@ -25,6 +25,7 @@ import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import CakesPage from './pages/customer/CakesPage'
 import AboutPage from './pages/customer/AboutPage'
 import ContactPage from './pages/customer/ContactPage'
+import CustomizePage from './pages/customer/CustomizePage'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminCustomersPage from './pages/admin/AdminCustomersPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
@@ -44,6 +45,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<ShopPage />} />
+        <Route path="/collections" element={<Navigate to="/shop" replace />} />
         <Route path="/product/:id" element={<ProductDetailsPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
@@ -52,6 +54,7 @@ function App() {
         <Route path="/cakes" element={<CakesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/customize" element={<CustomizePage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/account" element={<AccountPage />} />

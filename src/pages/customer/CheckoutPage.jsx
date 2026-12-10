@@ -26,7 +26,8 @@ function CheckoutPage() {
     event.preventDefault()
     const required = ['name', 'email', 'phone', 'address', 'city', 'state', 'postalCode']
     const nextErrors = Object.fromEntries(required.filter((field) => !form[field].trim()).map((field) => [field, 'Required']))
-    if (!/^S+@S+.S+$/.test(form.email)) nextErrors.email = 'Enter a valid email'
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) nextErrors.email = 'Enter a valid email'
+    if (subtotal < Number(settings.minimum || 0)) nextErrors.form = `Minimum order value is ₹${settings.minimum}.`
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
     const order = placeOrder(form, form.payment, discount, settings.delivery)

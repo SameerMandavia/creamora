@@ -3,21 +3,33 @@ import { readStorage, writeStorage } from '../services/storageService'
 import { products } from '../data/products'
 import { CommerceContext } from './CommerceContextValue'
 
+const normalizeProduct = (product) => ({ ...product, id: product.id || product.slug || product.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') })
+const mergeCatalog = (stored) => {
+  const defaults = products.map(normalizeProduct)
+  const saved = Array.isArray(stored) ? stored.map(normalizeProduct) : []
+  const savedById = new Map(saved.map((item) => [item.id, item]))
+  const mergedDefaults = defaults.map((item) => savedById.get(item.id) || item)
+  const customItems = saved.filter((item) => !defaults.some((defaultItem) => defaultItem.id === item.id))
+  return [...mergedDefaults, ...customItems]
+}
+
 export function CommerceProvider({ children }) {
-  const [catalog, setCatalog] = useState(() => readStorage('creamora_products', products))
+  const [catalog, setCatalog] = useState(() => mergeCatalog(readStorage('creamora_products', products)))
   const [cart, setCart] = useState(() => readStorage('creamora_cart', []))
   const [wishlist, setWishlist] = useState(() => readStorage('creamora_wishlist', []))
   const [orders, setOrders] = useState(() => readStorage('creamora_orders', []))
   const updateCart = (next) => { setCart(next); writeStorage('creamora_cart', next) }
   const addToCart = (product, size = product.sizes?.[0] || '500 ml') => {
-    const key = `${product.id}-${size}`
+    const normalized = normalizeProduct(product)
+    const key = `${normalized.id}-${size}`
     const existing = cart.find((item) => item.key === key)
-    updateCart(existing ? cart.map((item) => item.key === key ? { ...item, quantity: item.quantity + 1 } : item) : [...cart, { ...product, size, key, quantity: 1 }])
+    updateCart(existing ? cart.map((item) => item.key === key ? { ...item, quantity: item.quantity + 1 } : item) : [...cart, { ...normalized, size, key, quantity: 1 }])
   }
   const changeQuantity = (key, quantity) => updateCart(quantity < 1 ? cart.filter((item) => item.key !== key) : cart.map((item) => item.key === key ? { ...item, quantity } : item))
   const toggleWishlist = (product) => {
-    const exists = wishlist.some((item) => item.id === product.id)
-    const next = exists ? wishlist.filter((item) => item.id !== product.id) : [...wishlist, product]
+    const normalized = normalizeProduct(product)
+    const exists = wishlist.some((item) => item.id === normalized.id)
+    const next = exists ? wishlist.filter((item) => item.id !== normalized.id) : [...wishlist, normalized]
     setWishlist(next); writeStorage('creamora_wishlist', next)
   }
   const placeOrder = (customer, paymentMethod, discount = 0, delivery = 0) => {
