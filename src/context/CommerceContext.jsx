@@ -22,15 +22,29 @@ export function CommerceProvider({ children }) {
   }
   const placeOrder = (customer, paymentMethod, discount = 0) => {
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    const order = { id: `CR-${Date.now().toString().slice(-7)}`, date: new Date().toISOString(), customer, paymentMethod, items: cart, subtotal, discount, delivery: 0, total: subtotal - discount, status: 'Pending' }
+    const nextCatalog = catalog.map((product) => { const line = cart.find((item) => item.id === product.id); return line ? { ...product, stock: Math.max(0, (product.stock ?? 24) - line.quantity) } : product })
+    saveCatalog(nextCatalog)
+    // Order IDs are generated only when the checkout event is submitted.
+    // eslint-disable-next-line react-hooks/purity
+    const order = { id: `CR-${Date.now().toString().slice(-7)}`, date: new Date().toISOString(), customer, paymentMethod, items: cart, subtotal, discount, delivery: 0, total: subtotal - discount, status: 'Pending', stockRestored: false }
     const next = [order, ...orders]
     setOrders(next); writeStorage('creamora_orders', next); updateCart([])
     return order
+  }
+  const updateOrderStatus = (id, status) => {
+    const current = orders.find((order) => order.id === id)
+    if (!current) return
+    let nextCatalog = catalog
+    const cancelling = status === 'Cancelled' && current.status !== 'Cancelled' && !current.stockRestored
+    if (cancelling) nextCatalog = catalog.map((product) => { const line = current.items.find((item) => item.id === product.id); return line ? { ...product, stock: (product.stock ?? 0) + line.quantity } : product })
+    if (cancelling) saveCatalog(nextCatalog)
+    const next = orders.map((order) => order.id === id ? { ...order, status, stockRestored: order.stockRestored || cancelling } : order)
+    setOrders(next); writeStorage('creamora_orders', next)
   }
   const saveCatalog = (next) => { setCatalog(next); writeStorage('creamora_products', next) }
   const addProduct = (product) => saveCatalog([...catalog, { ...product, id: product.id || `custom-${Date.now()}`, image: product.image || products[0].image }])
   const updateProduct = (product) => saveCatalog(catalog.map((item) => item.id === product.id ? product : item))
   const deleteProduct = (id) => saveCatalog(catalog.filter((item) => item.id !== id))
-  const value = { products: catalog, cart, wishlist, orders, addToCart, changeQuantity, toggleWishlist, placeOrder, addProduct, updateProduct, deleteProduct, cartCount: cart.reduce((sum, item) => sum + item.quantity, 0), cartTotal: cart.reduce((sum, item) => sum + item.price * item.quantity, 0) }
+  const value = { products: catalog, cart, wishlist, orders, addToCart, changeQuantity, toggleWishlist, placeOrder, updateOrderStatus, addProduct, updateProduct, deleteProduct, cartCount: cart.reduce((sum, item) => sum + item.quantity, 0), cartTotal: cart.reduce((sum, item) => sum + item.price * item.quantity, 0) }
   return <CommerceContext.Provider value={value}>{children}</CommerceContext.Provider>
 }
