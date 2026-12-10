@@ -22,6 +22,13 @@ import AdminInventoryPage from './pages/admin/AdminInventoryPage'
 import AdminCouponsPage from './pages/admin/AdminCouponsPage'
 import AdminReportsPage from './pages/admin/AdminReportsPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
+import CakesPage from './pages/customer/CakesPage'
+import AboutPage from './pages/customer/AboutPage'
+import ContactPage from './pages/customer/ContactPage'
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
+import AdminCustomersPage from './pages/admin/AdminCustomersPage'
+import AdminReviewsPage from './pages/admin/AdminReviewsPage'
+import AdminLoginPage from './pages/admin/AdminLoginPage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -42,12 +49,16 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
+        <Route path="/cakes" element={<CakesPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="/account/orders" element={<OrdersPage />} />
         <Route path="/account/orders/:orderId" element={<OrderDetailsPage />} />
         <Route path="/account/profile" element={<ProfilePage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminOverviewPage />} />
           <Route path="products" element={<AdminProductsPage />} />
@@ -56,6 +67,9 @@ function App() {
           <Route path="coupons" element={<AdminCouponsPage />} />
           <Route path="reports" element={<AdminReportsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="customers" element={<AdminCustomersPage />} />
+          <Route path="reviews" element={<AdminReviewsPage />} />
           <Route path="*" element={<AdminPlaceholderPage />} />
         </Route>
         <Route path="*" element={<PlaceholderPage />} />
