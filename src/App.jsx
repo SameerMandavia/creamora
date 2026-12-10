@@ -16,6 +16,7 @@ import ProfilePage from './pages/customer/ProfilePage'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminOverviewPage from './pages/admin/AdminOverviewPage'
 import AdminPlaceholderPage from './pages/admin/AdminPlaceholderPage'
+import AdminProductsPage from './pages/admin/AdminProductsPage'
 import './App.css'
 
 function PlaceholderPage() {
@@ -44,6 +45,7 @@ function App() {
         <Route path="/account/profile" element={<ProfilePage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminOverviewPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
           <Route path="*" element={<AdminPlaceholderPage />} />
         </Route>
         <Route path="*" element={<PlaceholderPage />} />

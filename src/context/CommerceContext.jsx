@@ -4,6 +4,7 @@ import { products } from '../data/products'
 import { CommerceContext } from './CommerceContextValue'
 
 export function CommerceProvider({ children }) {
+  const [catalog, setCatalog] = useState(() => readStorage('creamora_products', products))
   const [cart, setCart] = useState(() => readStorage('creamora_cart', []))
   const [wishlist, setWishlist] = useState(() => readStorage('creamora_wishlist', []))
   const [orders, setOrders] = useState(() => readStorage('creamora_orders', []))
@@ -26,6 +27,10 @@ export function CommerceProvider({ children }) {
     setOrders(next); writeStorage('creamora_orders', next); updateCart([])
     return order
   }
-  const value = { products, cart, wishlist, orders, addToCart, changeQuantity, toggleWishlist, placeOrder, cartCount: cart.reduce((sum, item) => sum + item.quantity, 0), cartTotal: cart.reduce((sum, item) => sum + item.price * item.quantity, 0) }
+  const saveCatalog = (next) => { setCatalog(next); writeStorage('creamora_products', next) }
+  const addProduct = (product) => saveCatalog([...catalog, { ...product, id: product.id || `custom-${Date.now()}`, image: product.image || products[0].image }])
+  const updateProduct = (product) => saveCatalog(catalog.map((item) => item.id === product.id ? product : item))
+  const deleteProduct = (id) => saveCatalog(catalog.filter((item) => item.id !== id))
+  const value = { products: catalog, cart, wishlist, orders, addToCart, changeQuantity, toggleWishlist, placeOrder, addProduct, updateProduct, deleteProduct, cartCount: cart.reduce((sum, item) => sum + item.quantity, 0), cartTotal: cart.reduce((sum, item) => sum + item.price * item.quantity, 0) }
   return <CommerceContext.Provider value={value}>{children}</CommerceContext.Provider>
 }

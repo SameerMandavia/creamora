@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { products } from '../../data/products'
 import { useCommerce } from '../../context/useCommerce'
 
 function ProductDetailsPage() {
   const { id } = useParams()
+  const { products, addToCart, toggleWishlist, wishlist } = useCommerce()
   const product = products.find((item) => item.id === id) || products[0]
-  const { addToCart, toggleWishlist, wishlist } = useCommerce()
   const [size, setSize] = useState(product.sizes[0])
   const [quantity, setQuantity] = useState(1)
   const wished = wishlist.some((item) => item.id === product.id)
