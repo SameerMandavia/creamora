@@ -1,6 +1,6 @@
 import { Link, Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import logo from './assets/creamora-logo-transparent.png'
+import logo from './assets/creamora-logo-transparent.webp'
 import SiteHeader from './components/common/SiteHeader'
 import SiteFooter from './components/common/SiteFooter'
 import HomePage from './pages/customer/HomePage'

@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import logo from '../../assets/creamora-logo-transparent.png'
+import logo from '../../assets/creamora-logo-transparent.webp'
 import { useCommerce } from '../../context/useCommerce'
 import { useAuth } from '../../context/useAuth'
 
