@@ -1,16 +1,61 @@
 import { Link, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from '../../assets/creamora-logo-transparent.png'
 import { useCommerce } from '../../context/useCommerce'
 import { useAuth } from '../../context/useAuth'
 
 function SiteHeader() {
-  const { cartCount } = useCommerce()
+  const { cart, cartCount, cartTotal, changeQuantity } = useCommerce()
   const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [cartBump, setCartBump] = useState(false)
+  const [flyItem, setFlyItem] = useState(null)
+  const [theme, setTheme] = useState(() => window.localStorage.getItem('creamora_theme') || 'day')
+  const themeOptions = ['day', 'dusk', 'summer', 'monsoon', 'winter', 'festive']
+  const previousCartCount = useRef(cartCount)
   const location = useLocation()
   const navItems = [['Home', '/'], ['Shop', '/shop'], ['Ice Cream Cakes', '/cakes'], ['Our Story', '/about'], ['Contact', '/contact']]
   const isActive = (to) => to === '/' ? location.pathname === '/' : location.pathname.startsWith(to)
+
+  useEffect(() => {
+    if (cartCount > previousCartCount.current) {
+      setCartBump(true)
+      const timer = window.setTimeout(() => setCartBump(false), 450)
+      previousCartCount.current = cartCount
+      return () => window.clearTimeout(timer)
+    }
+    previousCartCount.current = cartCount
+    return undefined
+  }, [cartCount])
+
+  useEffect(() => {
+    if (!cartOpen) return undefined
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setCartOpen(false) }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [cartOpen])
+
+  useEffect(() => {
+    const handleFlyToCart = (event) => {
+      const detail = event.detail || {}
+      setFlyItem({ ...detail, id: Date.now() })
+      window.setTimeout(() => setFlyItem(null), 700)
+    }
+    window.addEventListener('creamora:fly-to-cart', handleFlyToCart)
+    return () => window.removeEventListener('creamora:fly-to-cart', handleFlyToCart)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('creamora_theme', theme)
+  }, [theme])
+
   return (
     <>
       <div className="announcement-bar"><span>✦</span> A little luxury, delivered to your door. <span>✦</span></div>
@@ -24,10 +69,24 @@ function SiteHeader() {
           <Link to="/shop" aria-label="Search products" className="icon-button"><i className="bi bi-search" /></Link>
           <Link to="/wishlist" aria-label="Wishlist" className="icon-button"><i className="bi bi-heart" /></Link>
           <Link to={user ? '/account' : '/login'} aria-label="Account" className="icon-button"><i className="bi bi-person" /></Link>
-          <Link to="/cart" className="cart-button" aria-label={`Cart, ${cartCount} items`}><i className="bi bi-bag" />{cartCount > 0 && <span>{cartCount}</span>}</Link>
+          <button type="button" className="icon-button theme-toggle" onClick={() => setTheme(themeOptions[(themeOptions.indexOf(theme) + 1) % themeOptions.length])} aria-label={`Switch seasonal theme (currently ${theme})`} title={`Theme: ${theme}`}><i className={theme === 'day' || theme === 'winter' ? 'bi bi-moon-stars' : theme === 'monsoon' ? 'bi bi-cloud-rain' : 'bi bi-sun'} /></button>
+          <button type="button" className={`cart-button ${cartBump ? 'cart-button-bump' : ''}`} onClick={() => setCartOpen(true)} aria-label={`Open bag, ${cartCount} items`} aria-expanded={cartOpen}>
+            <i className="bi bi-bag" />{cartCount > 0 && <span>{cartCount}</span>}
+          </button>
         </div>
       </header>
       {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">{navItems.map(([label, to]) => <Link className={isActive(to) ? 'active' : ''} aria-current={isActive(to) ? 'page' : undefined} onClick={() => setMenuOpen(false)} to={to} key={label}>{label}<i className="bi bi-arrow-up-right" /></Link>)}</nav>}
+
+      {cartOpen && <div className="cart-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
+        <aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Your Creamora bag" onMouseDown={(event) => event.stopPropagation()}>
+          <div className="cart-drawer-header"><div><span className="section-kicker">YOUR CREAMORA BAG</span><h2>A little <em>indulgence.</em></h2></div><button type="button" className="cart-drawer-close" onClick={() => setCartOpen(false)} aria-label="Close bag"><i className="bi bi-x-lg" /></button></div>
+          {cart.length ? <>
+            <div className="cart-drawer-items">{cart.map((item) => <div className="cart-drawer-item" key={item.key}><img src={item.image} alt="" /><div><strong>{item.name}</strong><small>{item.size} · ₹{item.price}</small><div className="cart-drawer-quantity"><button type="button" onClick={() => changeQuantity(item.key, item.quantity - 1)} aria-label={`Decrease ${item.name}`}>−</button><span>{item.quantity}</span><button type="button" onClick={() => changeQuantity(item.key, item.quantity + 1)} aria-label={`Increase ${item.name}`}>+</button></div></div><b>₹{item.price * item.quantity}</b></div>)}</div>
+            <div className="cart-drawer-footer"><div><span>Subtotal</span><strong>₹{cartTotal}</strong></div><small>Taxes included · Chilled delivery</small><Link className="btn btn-brand w-100 text-center" to="/checkout">Checkout <i className="bi bi-arrow-right" /></Link><Link className="cart-drawer-full-link" to="/cart">View full bag <i className="bi bi-arrow-up-right" /></Link></div>
+          </> : <div className="cart-drawer-empty"><i className="bi bi-bag-heart" /><h3>Your bag is waiting.</h3><p>Add something delicious to get started.</p><Link className="btn btn-brand" to="/shop">Explore flavours <i className="bi bi-arrow-right" /></Link></div>}
+        </aside>
+      </div>}
+      {flyItem && <img className="fly-to-cart" src={flyItem.image} alt="" style={{ '--fly-x': `${flyItem.x}px`, '--fly-y': `${flyItem.y}px` }} />}
     </>
   )
 }
