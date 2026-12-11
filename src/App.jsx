@@ -1,4 +1,6 @@
-import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
+import { Link, Navigate, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import logo from './assets/creamora-logo-transparent.png'
 import SiteHeader from './components/common/SiteHeader'
 import SiteFooter from './components/common/SiteFooter'
 import HomePage from './pages/customer/HomePage'
@@ -26,6 +28,7 @@ import CakesPage from './pages/customer/CakesPage'
 import AboutPage from './pages/customer/AboutPage'
 import ContactPage from './pages/customer/ContactPage'
 import CustomizePage from './pages/customer/CustomizePage'
+import SeasonalPage from './pages/customer/SeasonalPage'
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminCustomersPage from './pages/admin/AdminCustomersPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
@@ -33,7 +36,16 @@ import AdminLoginPage from './pages/admin/AdminLoginPage'
 import './App.css'
 
 function PlaceholderPage() {
-  return <main className="placeholder-page"><p className="eyebrow">COMING NEXT</p><h1>This Creamora experience is being <em>churned.</em></h1><p>Phase 3 will bring the customer homepage and product collection to life.</p></main>
+  return <main className="placeholder-page container-fluid px-4 px-lg-5"><span className="section-kicker">404 · NOT FOUND</span><h1>This scoop has<br /><em>melted away.</em></h1><p>We couldn’t find the page you were looking for.</p><Link className="btn btn-brand" to="/">Return home <i className="bi bi-arrow-up-right" /></Link></main>
+}
+
+function AppLoadingScreen() {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setVisible(false))
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+  return visible && <div className="creamora-loading-screen" role="status" aria-label="Loading Creamora"><img src={logo} alt="Creamora" /><span className="loading-scoop"><i className="bi bi-stars" /></span><small>Churned slowly · made with care</small></div>
 }
 
 function App() {
@@ -41,10 +53,11 @@ function App() {
   const isAdmin = location.pathname.startsWith('/admin')
   return (
     <div className="creamora-shell">
+      <AppLoadingScreen />
       {!isAdmin && <SiteHeader />}
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
+        <Route path="/shop/*" element={<ShopPage />} />
         <Route path="/collections" element={<Navigate to="/shop" replace />} />
         <Route path="/product/:id" element={<ProductDetailsPage />} />
         <Route path="/cart" element={<CartPage />} />
@@ -55,6 +68,7 @@ function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/customize" element={<CustomizePage />} />
+        <Route path="/seasonal/:season" element={<SeasonalPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/account" element={<AccountPage />} />
