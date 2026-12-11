@@ -45,6 +45,7 @@ function ProductCard({ product, priority = false }) {
     toggleWishlist(product)
     setWishlistBurst(true)
     window.setTimeout(() => setWishlistBurst(false), 500)
+    window.dispatchEvent(new CustomEvent('creamora:celebrate', { detail: { kind: 'wishlist', message: isWishlisted ? 'Removed from your wishlist.' : 'Saved to your wishlist.' } }))
     showToast(isWishlisted ? `${product.name} removed from wishlist.` : `${product.name} saved to wishlist.`)
   }
 
@@ -56,6 +57,7 @@ function ProductCard({ product, priority = false }) {
   const handleAdd = (event) => {
     addToCart(product)
     emitFlyToCart(event)
+    window.dispatchEvent(new CustomEvent('creamora:celebrate', { detail: { kind: 'scoop', message: `${product.name} added to your bag.` } }))
     showToast(`${product.name} added to your bag.`)
   }
 

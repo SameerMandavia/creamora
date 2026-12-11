@@ -33,6 +33,7 @@ import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
 import AdminCustomersPage from './pages/admin/AdminCustomersPage'
 import AdminReviewsPage from './pages/admin/AdminReviewsPage'
 import AdminLoginPage from './pages/admin/AdminLoginPage'
+import CelebrationLayer from './components/common/CelebrationLayer'
 import './App.css'
 
 function PlaceholderPage() {
@@ -54,6 +55,7 @@ function App() {
   return (
     <div className="creamora-shell">
       <AppLoadingScreen />
+      <CelebrationLayer />
       {!isAdmin && <SiteHeader />}
       <Routes>
         <Route path="/" element={<HomePage />} />

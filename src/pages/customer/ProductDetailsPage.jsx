@@ -37,6 +37,7 @@ function ProductDetailsPage() {
   const add = (event) => {
     Array.from({ length: quantity }).forEach(() => addToCart(product, size))
     emitFlyToCart(event)
+    window.dispatchEvent(new CustomEvent('creamora:celebrate', { detail: { kind: 'scoop', message: `${product.name} added to your bag.` } }))
     showToast(`${product.name} added to your bag.`)
   }
 

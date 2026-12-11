@@ -54,6 +54,7 @@ function SiteHeader() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     window.localStorage.setItem('creamora_theme', theme)
+    window.dispatchEvent(new CustomEvent('creamora:theme-change', { detail: { theme } }))
   }, [theme])
 
   return (
@@ -83,7 +84,7 @@ function SiteHeader() {
           {cart.length ? <>
             <div className="cart-drawer-items">{cart.map((item) => <div className="cart-drawer-item" key={item.key}><img src={item.image} alt="" /><div><strong>{item.name}</strong><small>{item.size} · ₹{item.price}</small><div className="cart-drawer-quantity"><button type="button" onClick={() => changeQuantity(item.key, item.quantity - 1)} aria-label={`Decrease ${item.name}`}>−</button><span>{item.quantity}</span><button type="button" onClick={() => changeQuantity(item.key, item.quantity + 1)} aria-label={`Increase ${item.name}`}>+</button></div></div><b>₹{item.price * item.quantity}</b></div>)}</div>
             <div className="cart-drawer-footer"><div><span>Subtotal</span><strong>₹{cartTotal}</strong></div><small>Taxes included · Chilled delivery</small><Link className="btn btn-brand w-100 text-center" to="/checkout">Checkout <i className="bi bi-arrow-right" /></Link><Link className="cart-drawer-full-link" to="/cart">View full bag <i className="bi bi-arrow-up-right" /></Link></div>
-          </> : <div className="cart-drawer-empty"><i className="bi bi-bag-heart" /><h3>Your bag is waiting.</h3><p>Add something delicious to get started.</p><Link className="btn btn-brand" to="/shop">Explore flavours <i className="bi bi-arrow-right" /></Link></div>}
+          </> : <div className="cart-drawer-empty"><div className="empty-illustration empty-illustration-cart" aria-hidden="true"><span /><span /><span /><i className="bi bi-bag-heart" /></div><h3>Your bag is waiting.</h3><p>Add something delicious to get started.</p><Link className="btn btn-brand" to="/shop">Explore flavours <i className="bi bi-arrow-right" /></Link></div>}
         </aside>
       </div>}
       {flyItem && <img className="fly-to-cart" src={flyItem.image} alt="" style={{ '--fly-x': `${flyItem.x}px`, '--fly-y': `${flyItem.y}px` }} />}
