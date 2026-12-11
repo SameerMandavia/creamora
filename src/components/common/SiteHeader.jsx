@@ -11,8 +11,11 @@ function SiteHeader() {
   const [cartOpen, setCartOpen] = useState(false)
   const [cartBump, setCartBump] = useState(false)
   const [flyItem, setFlyItem] = useState(null)
-  const [theme, setTheme] = useState(() => window.localStorage.getItem('creamora_theme') || 'day')
-  const themeOptions = ['day', 'dusk', 'summer', 'monsoon', 'winter', 'festive']
+  const [theme, setTheme] = useState(() => {
+    const storedTheme = window.localStorage.getItem('creamora_theme')
+    return storedTheme === 'dusk' ? 'day' : storedTheme || 'day'
+  })
+  const themeOptions = ['day', 'summer', 'monsoon', 'winter', 'festive']
   const previousCartCount = useRef(cartCount)
   const location = useLocation()
   const navItems = [['Home', '/'], ['Shop', '/shop'], ['Ice Cream Cakes', '/cakes'], ['Our Story', '/about'], ['Contact', '/contact']]
