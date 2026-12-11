@@ -331,35 +331,17 @@ function HomePage() {
         </blockquote>
         <p>— Rhea M., Creamora regular</p>
       </section>
-      <section className="newsletter-section container-fluid px-4 px-lg-5">
-        <div>
-          <span className="section-kicker">08 / STAY IN THE LOOP</span>
-          <h2>
-            A scoop of sweetness,
-            <br />
-            <em>in your inbox.</em>
-          </h2>
+      <section className="promise-section container-fluid px-4 px-lg-5">
+        <div className="promise-heading">
+          <span className="section-kicker">08 / THE CREAMORA PROMISE</span>
+          <h2>Made slowly.<br /><em>Enjoyed fully.</em></h2>
+          <p>Every detail is considered, from the first churn to the moment your spoon finds the perfect bite.</p>
         </div>
-        <form
-          className="newsletter-form"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <label htmlFor="newsletter-email">Your email address</label>
-          <div>
-            <input
-              id="newsletter-email"
-              type="email"
-              placeholder="you@example.com"
-              required
-            />
-            <button type="submit" aria-label="Subscribe">
-              <i className="bi bi-arrow-up-right" />
-            </button>
-          </div>
-          <small>
-            New flavours, sweet notes and first dibs. No spam, ever.
-          </small>
-        </form>
+        <div className="promise-grid">
+          <article><i className="bi bi-stars" /><span>Churned slowly</span><small>Small-batch texture with time for every flavour to shine.</small></article>
+          <article><i className="bi bi-snow2" /><span>Chilled with care</span><small>Packed thoughtfully so your scoops arrive just right.</small></article>
+          <article><i className="bi bi-balloon-heart" /><span>Made for moments</span><small>Beautiful flavours for everyday treats and big celebrations.</small></article>
+        </div>
       </section>
     </main>
   );
