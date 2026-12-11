@@ -3,9 +3,9 @@ import BrandButton from "../../components/common/BrandButton";
 import FeatureCard from "../../components/customer/FeatureCard";
 import ProductCard from "../../components/customer/ProductCard";
 import { useCommerce } from "../../context/useCommerce";
-import customScoop from "../../assets/custom-scoop-bowl.webp";
-import featureCake from "../../assets/cake-pistachio-rose.webp";
-import storyIngredient from "../../assets/tender-coconut.webp";
+import customScoop from "../../assets/custom-scoop-bowl.png";
+import featureCake from "../../assets/cake-pistachio-rose.png";
+import storyIngredient from "../../assets/tender-coconut.png";
 
 const signatureIds = ["tender-coconut", "sitaphal", "jackfruit", "lychee-rose"];
 const categories = [
