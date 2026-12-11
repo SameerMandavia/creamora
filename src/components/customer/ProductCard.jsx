@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useCommerce } from '../../context/useCommerce'
 import { useToast } from '../../context/ToastContext'
@@ -76,7 +77,12 @@ function ProductCard({ product, priority = false }) {
           ref={triggerRef}
           className="product-quick-view"
           type="button"
-          onClick={() => setQuickView(true)}
+          onMouseDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            setQuickView(true)
+          }}
           aria-haspopup="dialog"
           aria-expanded={quickView}
         >
@@ -110,10 +116,13 @@ function ProductCard({ product, priority = false }) {
       </div>
     </article>
 
-    {quickView && <div
+    {quickView && createPortal(<div
       className="quick-view-backdrop"
       role="presentation"
       onMouseDown={(event) => {
+        if (event.target === event.currentTarget) closeQuickView()
+      }}
+      onClick={(event) => {
         if (event.target === event.currentTarget) closeQuickView()
       }}
     >
@@ -122,6 +131,7 @@ function ProductCard({ product, priority = false }) {
         role="dialog"
         aria-modal="true"
         aria-label={`Quick view for ${product.name}`}
+        tabIndex="-1"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <button ref={closeButtonRef} className="quick-view-close" type="button" onClick={closeQuickView} aria-label="Close quick view">
@@ -145,7 +155,7 @@ function ProductCard({ product, priority = false }) {
           </div>
         </div>
       </section>
-    </div>}
+    </div>, document.body)}
   </>
 }
 
