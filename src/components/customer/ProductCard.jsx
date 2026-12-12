@@ -11,6 +11,7 @@ function ProductCard({ product, priority = false }) {
   const [wishlistBurst, setWishlistBurst] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
   const closeButtonRef = useRef(null)
+  const modalRef = useRef(null)
   const triggerRef = useRef(null)
   const wasOpenRef = useRef(false)
 
@@ -31,7 +32,22 @@ function ProductCard({ product, priority = false }) {
     closeButtonRef.current?.focus({ preventScroll: true })
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setQuickView(false)
+      if (event.key === 'Escape') {
+        setQuickView(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = modalRef.current?.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
     document.addEventListener('keydown', handleKeyDown)
@@ -130,6 +146,7 @@ function ProductCard({ product, priority = false }) {
     >
       <section
         className="quick-view-modal"
+        ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Quick view for ${product.name}`}

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import BrandButton from "../../components/common/BrandButton";
 import FeatureCard from "../../components/customer/FeatureCard";
 import ProductCard from "../../components/customer/ProductCard";
+import ScoopCursor from "../../components/customer/ScoopCursor";
 import { useCommerce } from "../../context/useCommerce";
 import customScoop from "../../assets/custom-scoop-bowl.png";
 import featureCake from "../../assets/cake-pistachio-rose.png";
@@ -35,7 +36,8 @@ function HomePage() {
     .map((id) => products.find((product) => product.id === id))
     .filter(Boolean);
   return (
-    <main>
+    <main className="home-page">
+      <ScoopCursor />
       <section className="phase-hero container-fluid px-4 px-lg-5">
         <div className="hero-copy">
           <p className="eyebrow">ARTISAN ICE CREAM CO.</p>
