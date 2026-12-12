@@ -35,6 +35,7 @@ import AdminReviewsPage from './pages/admin/AdminReviewsPage'
 import AdminLoginPage from './pages/admin/AdminLoginPage'
 import CelebrationLayer from './components/common/CelebrationLayer'
 import './App.css'
+import './order-tracking.css'
 
 function PlaceholderPage() {
   return <main className="placeholder-page container-fluid px-4 px-lg-5"><span className="section-kicker">404 · NOT FOUND</span><h1>This scoop has<br /><em>melted away.</em></h1><p>We couldn’t find the page you were looking for.</p><Link className="btn btn-brand" to="/">Return home <i className="bi bi-arrow-up-right" /></Link></main>
@@ -66,6 +67,7 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
+        <Route path="/track/:orderId" element={<OrderDetailsPage />} />
         <Route path="/cakes" element={<CakesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
