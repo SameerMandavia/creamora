@@ -1,3 +1,24 @@
+.creamora-shell {
+  background-color: var(--cream);
+  color: var(--espresso);
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.page-transition {
+  animation: creamora-page-enter 0.38s cubic-bezier(.22, .8, .24, 1) both;
+}
+
+@keyframes creamora-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .order-row {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content minmax(112px, max-content);
 }
@@ -22,7 +43,116 @@
   transform: translateX(3px);
 }
 
+.builder-scoop-image {
+  animation: builder-scoop-in 0.55s cubic-bezier(.22, .8, .24, 1) both, custom-tub-float 5s ease-in-out .55s infinite !important;
+  transform-origin: 50% 75%;
+}
+
+.custom-toppings {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.custom-topping {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(255, 250, 244, .9);
+  border-radius: 50%;
+  color: var(--espresso);
+  box-shadow: 0 7px 15px rgba(73, 51, 41, .16);
+  animation: topping-in .45s cubic-bezier(.22, .8, .24, 1) both;
+  animation-delay: calc(var(--topping-index, 0) * 60ms);
+}
+
+.custom-topping i {
+  font-size: 14px;
+}
+
+.custom-topping-caramel {
+  top: 18%;
+  left: 13%;
+  background: #e0a15f;
+}
+
+.custom-topping-crunch {
+  top: 9%;
+  right: 15%;
+  background: var(--pistachio);
+}
+
+.custom-topping-petals {
+  right: 8%;
+  bottom: 22%;
+  background: #f3b0c2;
+}
+
+.box-builder-price-value {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  animation: builder-price-pop .35s cubic-bezier(.22, .8, .24, 1) both;
+}
+
+.builder-addons button i {
+  transition: transform .25s cubic-bezier(.22, .8, .24, 1), color .2s ease;
+}
+
+.builder-addons button.active i {
+  transform: scale(1.2) rotate(-8deg);
+}
+
+@keyframes builder-scoop-in {
+  from {
+    opacity: .2;
+    transform: scale(.82) rotate(-7deg) translateY(12px);
+    filter: saturate(.72) blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0) translateY(0);
+    filter: saturate(1) blur(0);
+  }
+}
+
+@keyframes topping-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.35) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes builder-price-pop {
+  0% {
+    opacity: .35;
+    transform: translateY(5px) scale(.86);
+  }
+  65% {
+    transform: translateY(-2px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (max-width: 700px) {
+  .checkout-progress {
+    gap: 5px;
+  }
+
+  .checkout-progress-step {
+    gap: 4px;
+    font-size: 8px;
+  }
+
   .order-row {
     grid-template-columns: minmax(0, 1fr) max-content;
     gap: 12px;
@@ -41,5 +171,20 @@
     grid-column: 1 / -1;
     justify-content: flex-start;
     padding-top: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creamora-shell,
+  .page-transition,
+  .builder-scoop-image,
+  .custom-topping,
+  .box-builder-price-value {
+    transition: none;
+    animation: none;
+  }
+
+  .builder-addons button i {
+    transition: none;
   }
 }

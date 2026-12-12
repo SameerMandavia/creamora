@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 function ScoopCursor() {
   const cursorRef = useRef(null)
@@ -13,7 +14,7 @@ function ScoopCursor() {
     return () => window.removeEventListener('pointermove', handleMove)
   }, [])
 
-  return <span ref={cursorRef} className="scoop-cursor" aria-hidden="true"><i className="bi bi-stars" /></span>
+  return createPortal(<span ref={cursorRef} className="scoop-cursor" aria-hidden="true"><i className="bi bi-stars" /></span>, document.body)
 }
 
 export default ScoopCursor

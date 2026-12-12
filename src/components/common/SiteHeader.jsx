@@ -11,6 +11,10 @@ function SiteHeader() {
   const [cartOpen, setCartOpen] = useState(false)
   const [cartBump, setCartBump] = useState(false)
   const [flyItem, setFlyItem] = useState(null)
+  const cartTriggerRef = useRef(null)
+  const cartCloseRef = useRef(null)
+  const cartDrawerRef = useRef(null)
+  const cartWasOpenRef = useRef(false)
   const [theme, setTheme] = useState(() => {
     const storedTheme = window.localStorage.getItem('creamora_theme')
     return storedTheme === 'dusk' ? 'day' : storedTheme || 'day'
@@ -33,14 +37,36 @@ function SiteHeader() {
   }, [cartCount])
 
   useEffect(() => {
-    if (!cartOpen) return undefined
-    const closeOnEscape = (event) => { if (event.key === 'Escape') setCartOpen(false) }
+    if (!cartOpen) {
+      if (cartWasOpenRef.current) cartTriggerRef.current?.focus({ preventScroll: true })
+      return undefined
+    }
+    cartWasOpenRef.current = true
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', closeOnEscape)
+    cartCloseRef.current?.focus({ preventScroll: true })
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setCartOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = cartDrawerRef.current?.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('keydown', handleKeyDown)
     }
   }, [cartOpen])
 
@@ -74,7 +100,7 @@ function SiteHeader() {
           <Link to="/wishlist" aria-label="Wishlist" className="icon-button"><i className="bi bi-heart" /></Link>
           <Link to={user ? '/account' : '/login'} aria-label="Account" className="icon-button"><i className="bi bi-person" /></Link>
           <button type="button" className="icon-button theme-toggle" onClick={() => setTheme(themeOptions[(themeOptions.indexOf(theme) + 1) % themeOptions.length])} aria-label={`Switch seasonal theme (currently ${theme})`} title={`Theme: ${theme}`}><i className={theme === 'day' || theme === 'winter' ? 'bi bi-moon-stars' : theme === 'monsoon' ? 'bi bi-cloud-rain' : 'bi bi-sun'} /></button>
-          <button type="button" className={`cart-button ${cartBump ? 'cart-button-bump' : ''}`} onClick={() => setCartOpen(true)} aria-label={`Open bag, ${cartCount} items`} aria-expanded={cartOpen}>
+          <button ref={cartTriggerRef} type="button" className={`cart-button ${cartBump ? 'cart-button-bump' : ''}`} onClick={() => setCartOpen(true)} aria-label={`Open bag, ${cartCount} items`} aria-expanded={cartOpen}>
             <i className="bi bi-bag" />{cartCount > 0 && <span>{cartCount}</span>}
           </button>
         </div>
@@ -82,11 +108,11 @@ function SiteHeader() {
       {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">{navItems.map(([label, to]) => <Link className={isActive(to) ? 'active' : ''} aria-current={isActive(to) ? 'page' : undefined} onClick={() => setMenuOpen(false)} to={to} key={label}>{label}<i className="bi bi-arrow-up-right" /></Link>)}</nav>}
 
       {cartOpen && <div className="cart-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false) }}>
-        <aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Your Creamora bag" onMouseDown={(event) => event.stopPropagation()}>
-          <div className="cart-drawer-header"><div><span className="section-kicker">YOUR CREAMORA BAG</span><h2>A little <em>indulgence.</em></h2></div><button type="button" className="cart-drawer-close" onClick={() => setCartOpen(false)} aria-label="Close bag"><i className="bi bi-x-lg" /></button></div>
+        <aside ref={cartDrawerRef} className="cart-drawer" role="dialog" aria-modal="true" aria-label="Your Creamora bag" onMouseDown={(event) => event.stopPropagation()}>
+          <div className="cart-drawer-header"><div><span className="section-kicker">YOUR CREAMORA BAG</span><h2>A little <em>indulgence.</em></h2></div><button ref={cartCloseRef} type="button" className="cart-drawer-close" onClick={() => setCartOpen(false)} aria-label="Close bag"><i className="bi bi-x-lg" /></button></div>
           {cart.length ? <>
             <div className="cart-drawer-items">{cart.map((item) => <div className="cart-drawer-item" key={item.key}><img src={item.image} alt="" /><div><strong>{item.name}</strong><small>{item.size} · ₹{item.price}</small><div className="cart-drawer-quantity"><button type="button" onClick={() => changeQuantity(item.key, item.quantity - 1)} aria-label={`Decrease ${item.name}`}>−</button><span>{item.quantity}</span><button type="button" onClick={() => changeQuantity(item.key, item.quantity + 1)} aria-label={`Increase ${item.name}`}>+</button></div></div><b>₹{item.price * item.quantity}</b></div>)}</div>
-            <div className="cart-drawer-footer"><div><span>Subtotal</span><strong>₹{cartTotal}</strong></div><small>Taxes included · Chilled delivery</small><Link className="btn btn-brand w-100 text-center" to="/checkout">Checkout <i className="bi bi-arrow-right" /></Link><Link className="cart-drawer-full-link" to="/cart">View full bag <i className="bi bi-arrow-up-right" /></Link></div>
+            <div className="cart-drawer-footer"><div><span>Subtotal</span><strong>₹{cartTotal}</strong></div><small>Taxes included · Chilled delivery</small><Link className="btn btn-brand w-100 text-center" to="/checkout" onClick={() => setCartOpen(false)}>Checkout <i className="bi bi-arrow-right" /></Link><Link className="cart-drawer-full-link" to="/cart" onClick={() => setCartOpen(false)}>View full bag <i className="bi bi-arrow-up-right" /></Link></div>
           </> : <div className="cart-drawer-empty"><div className="empty-illustration empty-illustration-cart" aria-hidden="true"><span /><span /><span /><i className="bi bi-bag-heart" /></div><h3>Your bag is waiting.</h3><p>Add something delicious to get started.</p><Link className="btn btn-brand" to="/shop">Explore flavours <i className="bi bi-arrow-right" /></Link></div>}
         </aside>
       </div>}

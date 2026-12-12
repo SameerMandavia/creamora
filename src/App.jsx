@@ -58,6 +58,7 @@ function App() {
       <AppLoadingScreen />
       <CelebrationLayer />
       {!isAdmin && <SiteHeader />}
+      <div className="page-transition" key={`${location.pathname}${location.search}`}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/shop/*" element={<ShopPage />} />
@@ -95,6 +96,7 @@ function App() {
         </Route>
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
+      </div>
       {!isAdmin && <SiteFooter />}
     </div>
   )
